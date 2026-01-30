@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obsesión Visceral</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&family=Playfair+Display:ital,wght@1,900&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CONFIGURACIÓN BASE Y ATMÓSFERA --- */
+        :root {
+            --sangre-oscura: #2a0303;
+            --sangre-viva: #8a0b0b;
+            --negro-humo: #0a0a0a;
+            --hueso: #e0d8cc;
+            --transicion: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Ocultamos el cursor estándar para usar uno personalizado */
+        }
+
+        body {
+            background-color: var(--negro-humo);
+            color: var(--hueso);
+            height: 100vh;
+            overflow: hidden; /* Sin scroll, es una instalación fija */
+            font-family: 'Cormorant Garamond', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        /* Ruido visual para efecto antiguo/sucio */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MDAiIGhlaWdodD0iNTAwIj48ZmlsdGVyIGlkPSJnoiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjY1IiBudW1PY3RhdmVzPSIzIiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsdGVyPSJ1cmwoI2cpIiBvcGFjaXR5PSIwLjA1Ii8+PC9zdmc+');
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.4;
+            mix-blend-mode: overlay;
+        }
+
+        /* --- CURSOR PERSONALIZADO --- */
+        .cursor-follow {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: var(--sangre-viva);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999;
+            mix-blend-mode: difference;
+            transition: transform 0.1s ease;
+            box-shadow: 0 0 15px var(--sangre-viva);
+        }
+
+        /* --- CONTENEDOR PRINCIPAL (EL COLLAGE) --- */
+        .canvas {
+            position: relative;
+            width: 90vw;
+            height: 90vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- ELEMENTOS ANATÓMICOS (IMÁGENES) --- */
+        .anatomia {
+            position: absolute;
+            pointer-events: none; /* Las imágenes no bloquean el texto */
+            opacity: 0.8;
+            filter: contrast(1.2) sepia(0.3) drop-shadow(0 0 20px rgba(0,0,0,0.8));
+            mix-blend-mode: hard-light; /* Efecto de fusión surrealista */
+            transition: var(--transicion);
+        }
+
+        /* Posicionamiento y Animaciones específicas para cada elemento */
+        
+        /* CORAZÓN */
+        .corazon-wrapper {
+            top: 10%;
+            left: 10%;
+            width: 300px;
+            animation: latido 1.8s infinite ease-in-out;
+            z-index: 1;
+        }
+
+        /* OJO */
+        .ojo-wrapper {
+            bottom: 15%;
+            right: 15%;
+            width: 250px;
+            z-index: 1;
+        }
+        
+        /* El párpado (animación de parpadeo con CSS puro) */
+        .ojo-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--negro-humo);
+            transform-origin: top;
+            animation: parpadeo 6s infinite;
+        }
+
+        /* TEXTURA CARNAL */
+        .textura-fondo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.15;
+            z-index: 0;
+            mix-blend-mode: multiply;
+        }
+
+        /* --- EL POEMA (TEXTO) --- */
+        .poema-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 800px;
+            padding: 40px;
+            background: radial-gradient(circle, rgba(10,10,10,0.7) 0%, rgba(10,10,10,0) 70%);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            color: var(--sangre-viva);
+            margin-bottom: 2rem;
+            line-height: 0.9;
+            letter-spacing: -2px;
+            text-shadow: 4px 4px 10px rgba(0,0,0,1);
+            animation: respiracion 4s infinite ease-in-out;
+        }
+
+        p {
+            font-size: 1.6rem;
+            line-height: 1.6;
+            font-weight: 300;
+            color: #dcdcdc;
+            text-shadow: 0 0 5px rgba(0,0,0,0.8);
+        }
+
+        .resaltado {
+            color: var(--sangre-viva);
+            font-weight: 600;
+            font-style: italic;
+            transition: 0.3s;
+        }
+
+        .resaltado:hover {
+            text-shadow: 0 0 15px var(--sangre-viva);
+            color: #ff0000;
+        }
+
+        /* --- ANIMACIONES KEYFRAMES --- */
+        
+        @keyframes latido {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.08); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.04); }
+            60% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes parpadeo {
+            0%, 48%, 52%, 100% { transform: scaleY(0); } /* Ojo abierto */
+            50% { transform: scaleY(1); } /* Ojo cerrado (parpadeo rápido) */
+        }
+
+        @keyframes respiracion {
+            0%, 100% { text-shadow: 4px 4px 10px rgba(0,0,0,1); opacity: 0.9; }
+            50% { text-shadow: 0 0 20px var(--sangre-oscura); opacity: 1; }
+        }
+
+        @keyframes flotar {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            p { font-size: 1.2rem; }
+            .corazon-wrapper, .ojo-wrapper { width: 150px; opacity: 0.4; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="noise-overlay"></div>
+    <div class="cursor-follow"></div>
+
+    <div class="canvas">
+
+        <div class="anatomia corazon-wrapper" id="corazon">
+    <img src="corazon.png" style="width: 100%; display: block;" alt="Corazón">
+</div>
+
+        <div class="anatomia ojo-wrapper" id="ojo">
+    <img src="ojo.png" style="width: 100%; display: block;" alt="Ojo">
+</div>
+
+
+        <div class="poema-container">
+            <h1>Quiero Morir<br>de Amor</h1>
+            <p>
+                No quiero un amor común ni un amor considerado normal. 
+                Quiero volverte loco, <span class="resaltado">volvernos locos</span> de amor.
+                <br><br>
+                Arrancarme el corazón. Ponértelo sobre la mesa a un latiente, 
+                arrancar mis ojos para que siempre te miren <span class="resaltado">solo a ti</span>.
+                <br><br>
+                Alimentarte con mi carne, morder tus labios hasta sangrar y si es necesario...
+                <br>
+                Arrancarlos y volvernos <span class="resaltado">unos hasta la eternidad</span>.
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        // --- JAVASCRIPT PARA INTERACTIVIDAD SUTIL ---
+
+        const cursor = document.querySelector('.cursor-follow');
+        const ojo = document.getElementById('ojo');
+        const corazon = document.getElementById('corazon');
+
+        // 1. Cursor personalizado suave
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+
+            // Efecto Parallax en las imágenes (se mueven al contrario del mouse)
+            const x = (window.innerWidth - e.pageX * 2) / 90;
+            const y = (window.innerHeight - e.pageY * 2) / 90;
+
+            if(ojo) ojo.style.transform = `translate(${x}px, ${y}px)`;
+            if(corazon) corazon.style.transform = `translate(${-x}px, ${-y}px) scale(var(--pulsing-scale, 1))`;
+        });
+
+        // 2. Efecto de "Latido fuerte" al hacer click
+        document.addEventListener('mousedown', () => {
+            cursor.style.transform = "scale(3)";
+            cursor.style.backgroundColor = "#ff0000";
+            cursor.style.mixBlendMode = "multiply";
+            
+            // Acelerar latido visualmente
+            if(corazon) corazon.style.animationDuration = "0.4s";
+        });
+
+        document.addEventListener('mouseup', () => {
+            cursor.style.transform = "scale(1)";
+            cursor.style.backgroundColor = "var(--sangre-viva)";
+            cursor.style.mixBlendMode = "difference";
+            
+            // Restaurar latido
+            if(corazon) corazon.style.animationDuration = "1.8s";
+        });
+
+        // 3. El ojo "sigue" ligeramente al mouse (rotación simple)
+        document.addEventListener('mousemove', (e) => {
+            if(!ojo) return;
+            const ojoRect = ojo.getBoundingClientRect();
+            const ojoX = ojoRect.left + ojoRect.width / 2;
+            const ojoY = ojoRect.top + ojoRect.height / 2;
+            const radianes = Math.atan2(e.clientX - ojoX, e.clientY - ojoY);
+            const rot = (radianes * (180 / Math.PI) * -1) + 0;
+            // Aplicamos una rotación muy sutil para que no parezca dibujo animado
+            ojo.querySelector('img').style.transform = `rotate(${rot/10}deg)`; 
+        });
+
+    </script>
+</body>
+</html>
